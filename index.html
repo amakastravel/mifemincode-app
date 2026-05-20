@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Открий своя код · MiFeminCode</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <div class="logo">✦ MiFeminCode</div>
+  </header>
+
+  <main>
+
+    <!-- HERO -->
+    <section class="hero">
+      <p class="eyebrow">Безплатно</p>
+      <h1>Открий своя код</h1>
+      <p class="hero-sub">Въведи датата си на раждане и разбери своето лично число и водеща стихия</p>
+    </section>
+
+    <!-- FORM -->
+    <section class="form-section">
+      <div class="card">
+        <label for="birthdate">Дата на раждане</label>
+        <input type="date" id="birthdate" />
+        <button id="calcBtn" onclick="calculate()">Открий своя код</button>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="results" id="results" style="display:none;">
+
+      <div class="result-block" id="numberBlock">
+        <p class="result-label">Твоето число</p>
+        <div class="result-number" id="personalNumber"></div>
+        <h2 class="result-title" id="numberTitle"></h2>
+        <p class="result-text" id="numberText"></p>
+        <p class="result-lesson" id="numberLesson"></p>
+      </div>
+
+      <div class="divider-line"></div>
+
+      <div class="result-block" id="elementBlock">
+        <p class="result-label">Твоята водеща стихия</p>
+        <div class="result-element" id="elementName"></div>
+        <p class="result-text" id="elementText"></p>
+        <p class="result-lesson" id="elementLesson"></p>
+      </div>
+
+      <div class="cta-block">
+        <p class="cta-text">Искаш да разбереш повече за своята природа, своите таланти и финансовия си код?</p>
+        <a href="https://mifemincode.bg" class="btn btn-gold" target="_blank">Запиши сесия с Поля</a>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© 2026 MiFeminCode · Поля Стоянова</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

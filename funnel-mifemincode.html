@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MiFeminCode · Твоят код</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --gold:#c9a84c;--gold-l:#e8c97a;--rose:#d4908a;--rose-l:#e8b0a8;
+      --dark:#0e0c17;--dark2:#1a1628;--purple:#2a1f45;
+      --text:#f0eadf;--muted:#9a8878;
+    }
+    body{background:var(--dark);color:var(--text);font-family:'Lato',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow-x:hidden}
+    body::before{content:'';position:fixed;top:-150px;left:-150px;width:500px;height:500px;background:radial-gradient(circle,rgba(201,168,76,.055) 0%,transparent 70%);pointer-events:none}
+    body::after{content:'';position:fixed;bottom:-150px;right:-150px;width:450px;height:450px;background:radial-gradient(circle,rgba(212,144,138,.04) 0%,transparent 70%);pointer-events:none}
+
+    .container{width:100%;max-width:560px;padding:24px 18px;position:relative;z-index:1}
+
+    /* Progress */
+    .progress-wrap{margin-bottom:28px;text-align:center}
+    .progress-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+    .progress-bar-track{height:1px;background:rgba(255,255,255,.08);border-radius:1px;overflow:hidden}
+    .progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-l));border-radius:1px;transition:width .5s ease}
+
+    /* Brand */
+    .brand{text-align:center;margin-bottom:32px}
+    .brand-name{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:300;letter-spacing:1px;color:var(--gold)}
+    .brand-divider{width:36px;height:1px;background:var(--gold);margin:10px auto 0;opacity:.35}
+
+    /* Steps */
+    .step{display:none;animation:fadeUp .5s ease}
+    .step.active{display:block}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+    /* Typography */
+    h1{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,7vw,48px);font-weight:300;line-height:1.25;text-align:center;margin-bottom:18px}
+    h1 em{font-style:italic;color:var(--gold-l)}
+    h2{font-family:'Cormorant Garamond',serif;font-size:clamp(26px,5.5vw,36px);font-weight:300;line-height:1.3;margin-bottom:8px;text-align:center}
+    .eyebrow{text-align:center;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+    .sub{font-size:15px;line-height:1.7;text-align:center;color:var(--muted);max-width:420px;margin:0 auto 32px}
+    .step-intro{font-size:14px;color:var(--muted);text-align:center;margin-bottom:24px}
+
+    /* Buttons */
+    .btn{display:block;width:100%;padding:18px 24px;border:none;border-radius:4px;font-family:'Lato',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:opacity .2s,transform .2s}
+    .btn:hover{opacity:.9;transform:translateY(-1px)}
+    .btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-l));color:var(--dark)}
+    .btn-ghost{background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,.1);margin-top:10px;font-size:12px}
+    .btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+    .btn-note{text-align:center;font-size:11px;color:var(--muted);margin-top:12px;opacity:.55}
+    .back-btn{display:block;text-align:center;font-size:12px;color:var(--muted);opacity:.45;margin-top:18px;cursor:pointer;background:none;border:none;width:100%}
+    .back-btn:hover{opacity:.9;color:var(--gold)}
+
+    /* Testimonial */
+    .testimonial{background:rgba(255,255,255,.02);border-left:2px solid var(--gold);border-radius:0 6px 6px 0;padding:14px 18px;margin:12px 0}
+    .testimonial p{font-family:'Cormorant Garamond',serif;font-size:16px;font-style:italic;line-height:1.6;margin-bottom:8px}
+    .testimonial span{font-size:11px;color:var(--muted);letter-spacing:1px}
+    .social-proof{text-align:center;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);opacity:.8;margin:16px 0}
+    .social-proof strong{font-size:22px;display:block;letter-spacing:1px;opacity:1;font-family:'Cormorant Garamond',serif;font-weight:300}
+    .faq-wrap{margin-top:24px}
+    .faq-item{border-bottom:1px solid rgba(255,255,255,.06);padding:14px 0}
+    .faq-q{font-size:13px;font-weight:700;color:var(--gold-l);margin-bottom:6px}
+    .faq-a{font-size:13px;color:var(--muted);line-height:1.6}
+
+    /* Check items (step 2) */
+    .check-list{list-style:none;margin-bottom:24px}
+    .check-item{display:flex;align-items:flex-start;gap:14px;padding:14px 15px;margin-bottom:8px;border:1px solid rgba(255,255,255,.06);border-radius:6px;cursor:pointer;transition:border-color .2s,background .2s,transform .15s;user-select:none}
+    .check-item:hover{border-color:rgba(201,168,76,.35);background:rgba(201,168,76,.04)}
+    .check-item:active{transform:scale(.98)}
+    .check-item.checked{border-color:var(--gold);background:rgba(201,168,76,.07)}
+    .check-box{width:20px;height:20px;min-width:20px;border:1px solid rgba(255,255,255,.2);border-radius:3px;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:border-color .2s,background .2s;flex-shrink:0}
+    .check-item.checked .check-box{border-color:var(--gold);background:var(--gold)}
+    .check-box::after{content:'✓';color:var(--dark);font-size:11px;font-weight:700;display:none}
+    .check-item.checked .check-box::after{display:block}
+    .check-text{font-size:14px;line-height:1.5}
+
+    /* Promise list (step 3) */
+    .promise-list{list-style:none;margin:20px 0 28px}
+    .promise-item{display:flex;align-items:flex-start;gap:16px;padding:15px 12px;border-bottom:1px solid rgba(255,255,255,.05);border-radius:6px;cursor:pointer;transition:background .2s,transform .15s}
+    .promise-item:last-child{border-bottom:none}
+    .promise-item:hover{background:rgba(201,168,76,.05)}
+    .promise-item:active{transform:scale(.98)}
+    .promise-num{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:var(--gold);line-height:1;min-width:28px}
+    .promise-text strong{display:block;font-size:14px;font-weight:700;letter-spacing:.5px;margin-bottom:3px}
+    .promise-text span{font-size:13px;color:var(--muted);line-height:1.5}
+
+    /* Date input (step 4) */
+    .date-wrap{margin:24px 0}
+    .field-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:block}
+    .date-fields{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:10px}
+    .date-field input{width:100%;padding:16px 8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:4px;color:var(--text);font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;text-align:center;outline:none;transition:border-color .2s;-moz-appearance:textfield}
+    .date-field input::-webkit-outer-spin-button,.date-field input::-webkit-inner-spin-button{-webkit-appearance:none}
+    .date-field input:focus{border-color:var(--gold)}
+    .date-field-label{font-size:10px;color:var(--muted);letter-spacing:1px;text-align:center;margin-top:5px}
+    .highlight-box{background:rgba(201,168,76,.05);border:1px solid rgba(201,168,76,.18);border-radius:6px;padding:15px 18px;margin:18px 0;font-size:14px;line-height:1.65;color:var(--text);text-align:center}
+    .privacy-note{text-align:center;font-size:11px;color:var(--muted);opacity:.45;margin-top:14px}
+
+    /* Loader (step 5) */
+    .loader-wrap{text-align:center;padding:36px 0}
+    .pentagram-spin{font-size:60px;display:block;margin:0 auto 20px;animation:spin 8s linear infinite;filter:drop-shadow(0 0 14px rgba(201,168,76,.45))}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .loader-text{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;margin-bottom:6px}
+    .loader-sub{font-size:13px;color:var(--muted)}
+    .loader-dots span{animation:blink 1.4s infinite;opacity:0}
+    .loader-dots span:nth-child(2){animation-delay:.2s}
+    .loader-dots span:nth-child(3){animation-delay:.4s}
+    @keyframes blink{0%,80%,100%{opacity:0}40%{opacity:1}}
+    .loader-spheres{list-style:none;margin:28px auto 0;max-width:300px;text-align:left}
+    .loader-sphere{font-size:13px;color:var(--muted);padding:6px 0;display:flex;align-items:center;gap:10px}
+    .sphere-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);opacity:0;transition:opacity .4s}
+    .sphere-dot.lit{opacity:1}
+
+    /* Email capture (step 6) */
+    .result-preview{background:rgba(201,168,76,.04);border:1px solid rgba(201,168,76,.14);border-radius:8px;padding:18px;margin:20px 0}
+    .result-preview-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+    .result-preview-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px}
+    .result-preview-row:last-child{border-bottom:none}
+    .result-preview-row .label{color:var(--muted)}
+    .result-preview-row .value{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--gold-l);filter:blur(4px);user-select:none}
+    .unlock-text{font-size:13px;color:var(--muted);text-align:center;margin-bottom:18px}
+    .form-field{margin-bottom:10px}
+    .form-field input{width:100%;padding:15px 16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:4px;color:var(--text);font-family:'Lato',sans-serif;font-size:15px;outline:none;transition:border-color .2s}
+    .form-field input::placeholder{color:rgba(255,255,255,.18)}
+    .form-field input:focus{border-color:var(--gold)}
+    .gdpr-note{font-size:11px;color:var(--muted);opacity:.4;text-align:center;margin-top:14px;line-height:1.6}
+
+    /* ══════════════════════════════════════════
+       PENTAGRAMSTEP 7
+    ══════════════════════════════════════════ */
+    #step7{padding-bottom:32px}
+
+    .penta-wrap{width:100%;max-width:420px;margin:8px auto 0;position:relative}
+    .penta-svg{width:100%;height:auto;overflow:visible}
+
+    /* Star draw animation */
+    .star-path{
+      stroke-dasharray:1570;
+      stroke-dashoffset:1570;
+      animation:drawStar 2.2s cubic-bezier(.4,0,.2,1) .2s forwards
+    }
+    @keyframes drawStar{to{stroke-dashoffset:0}}
+
+    /* Node groups */
+    .sphere-node{cursor:pointer;transition:filter .35s}
+    .sphere-node:hover{filter:drop-shadow(0 0 12px rgba(201,168,76,.65))}
+    .sphere-node.active-node{filter:drop-shadow(0 0 18px rgba(201,168,76,.9))}
+    .center-node{cursor:pointer;transition:filter .35s;animation:centerPulse 4s ease-in-out infinite}
+    .center-node:hover{filter:drop-shadow(0 0 14px rgba(212,144,138,.8))}
+    .center-node.active-node{filter:drop-shadow(0 0 22px rgba(212,144,138,1))}
+    @keyframes centerPulse{0%,100%{filter:drop-shadow(0 0 8px rgba(212,144,138,.45))}50%{filter:drop-shadow(0 0 18px rgba(212,144,138,.75))}}
+
+    /* Node reveal stagger */
+    .sphere-node,.center-node{opacity:0;animation:nodeIn .5s ease forwards}
+    .sphere-node:nth-child(3){animation-delay:.4s}
+    .sphere-node:nth-child(4){animation-delay:.65s}
+    .sphere-node:nth-child(5){animation-delay:.9s}
+    .sphere-node:nth-child(6){animation-delay:1.15s}
+    .sphere-node:nth-child(7){animation-delay:1.4s}
+    .center-node{animation-delay:1.65s}
+    @keyframes nodeIn{to{opacity:1}}
+
+    /* SVG text */
+    .penta-num-svg{font-family:'Cormorant Garamond',serif;font-size:24px;fill:#e8c97a;font-weight:300;pointer-events:none}
+    .penta-center-num-svg{font-family:'Cormorant Garamond',serif;font-size:22px;fill:#e8b0a8;pointer-events:none}
+    .sphere-ext-label{font-family:'Lato',sans-serif;font-size:10.5px;fill:#c8b090;letter-spacing:1.5px;text-transform:uppercase;pointer-events:none;font-weight:700}
+    .penta-sphere-name{font-family:'Lato',sans-serif;font-size:9.5px;fill:#e8c97a;letter-spacing:0.8px;text-transform:uppercase;pointer-events:none;font-weight:700}
+    .penta-center-label-svg{font-family:'Lato',sans-serif;font-size:7.5px;fill:#c07070;letter-spacing:1px;text-transform:uppercase;pointer-events:none}
+
+    /* Detail panel */
+    .sphere-detail{background:rgba(201,168,76,.04);border:1px solid rgba(201,168,76,.16);border-radius:8px;padding:20px;margin:14px 0 0;min-height:90px;animation:fadeUp .35s ease}
+    .sphere-hint{text-align:center;font-size:12px;color:var(--muted);opacity:.45;padding:16px 0}
+    .sphere-eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+    .sphere-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;margin-bottom:10px;color:var(--text)}
+    .sphere-body{display:none}
+    .sphere-title{display:none}
+    .pm-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .pm-col h4{font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+    .pm-col.plus h4{color:#7dc88a}
+    .pm-col.minus h4{color:#c87d7d}
+    .pm-col ul{list-style:none}
+    .pm-col ul li{font-size:12px;line-height:1.55;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);color:var(--muted)}
+    .pm-col ul li:last-child{border-bottom:none}
+    .pm-col ul li::before{font-size:9px;margin-right:6px}
+    .pm-col.plus ul li::before{content:'＋';color:#7dc88a}
+    .pm-col.minus ul li::before{content:'－';color:#c87d7d}
+
+    /* Channel box */
+    .channel-box{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:14px 18px;margin-top:14px}
+    .channel-icon{font-size:18px;color:var(--gold);opacity:.7;flex-shrink:0}
+    .channel-label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+    .channel-links{display:flex;align-items:center;gap:10px}
+    .channel-link{font-size:13px;font-weight:700;color:var(--gold-l);text-decoration:none;letter-spacing:.5px;transition:color .2s}
+    .channel-link:hover{color:#fff}
+
+    @media(max-width:400px){
+      .date-field input{font-size:22px;padding:14px 6px}
+      .pm-grid{grid-template-columns:1fr}
+    }
+
+    /* ── Intro screen ── */
+    #introScreen{position:fixed;top:0;left:0;width:100%;height:100%;background:#0e0c17;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity 1s ease}
+    #introScreen.fade-out{opacity:0;pointer-events:none}
+    .intro-svg{width:200px;height:200px}
+    .intro-star{stroke-dasharray:780;stroke-dashoffset:780;animation:introStarDraw 2.6s cubic-bezier(.4,0,.2,1) .4s forwards}
+    @keyframes introStarDraw{to{stroke-dashoffset:0}}
+    .intro-node{opacity:0;animation:introNodeIn .4s ease forwards}
+    .intro-brand{font-family:'Cormorant Garamond',serif;font-size:15px;letter-spacing:5px;color:var(--gold);opacity:0;animation:introFadeIn .8s ease 2.6s forwards}
+    @keyframes introFadeIn{to{opacity:1}}
+    @keyframes introNodeIn{to{opacity:1}}
+
+    /* ── Name input step 1 ── */
+    .name-wrap{margin-bottom:16px}
+    .name-input{width:100%;padding:15px 18px;background:rgba(255,255,255,.05);border:1px solid rgba(201,168,76,.3);border-radius:4px;color:var(--text);font-family:'Lato',sans-serif;font-size:15px;text-align:center;outline:none;transition:border-color .2s}
+    .name-input::placeholder{color:var(--muted)}
+    .name-input:focus{border-color:var(--gold)}
+  </style>
+</head>
+<body>
+
+<!-- ── Animated intro ── -->
+<div id="introScreen">
+  <svg class="intro-svg" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="ig" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e8c97a" stop-opacity=".9"/>
+        <stop offset="50%" stop-color="#c9a84c" stop-opacity=".5"/>
+        <stop offset="100%" stop-color="#e8c97a" stop-opacity=".9"/>
+      </linearGradient>
+    </defs>
+    <circle cx="110" cy="110" r="102" fill="none" stroke="#c9a84c" stroke-width=".4" stroke-opacity=".12" stroke-dasharray="2 6"/>
+    <path class="intro-star"
+          d="M110,30 L63,175 L186,85 L34,85 L157,175 Z"
+          fill="rgba(201,168,76,0.035)"
+          stroke="url(#ig)" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle class="intro-node" cx="110" cy="30"  r="6" fill="#c9a84c" style="animation-delay:2.8s"/>
+    <circle class="intro-node" cx="186" cy="85"  r="6" fill="#c9a84c" style="animation-delay:3s"/>
+    <circle class="intro-node" cx="157" cy="175" r="6" fill="#c9a84c" style="animation-delay:3.2s"/>
+    <circle class="intro-node" cx="63"  cy="175" r="6" fill="#c9a84c" style="animation-delay:3.4s"/>
+    <circle class="intro-node" cx="34"  cy="85"  r="6" fill="#c9a84c" style="animation-delay:3.6s"/>
+    <circle class="intro-node" cx="110" cy="110" r="9" fill="#d4908a" style="animation-delay:3.8s"/>
+  </svg>
+  <div class="intro-brand">MiFeminCode</div>
+</div>
+
+<div class="container">
+
+  <div class="brand">
+    <div class="brand-name">MiFeminCode</div>
+    <div class="brand-divider"></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label" id="progressLabel">Стъпка 1 от 6</div>
+    <div class="progress-bar-track"><div class="progress-bar-fill" id="progressFill" style="width:16.6%"></div></div>
+  </div>
+
+  <!-- ── STEP 1: Hero ── -->
+  <div class="step active" id="step1">
+    <div class="eyebrow">Цифрова психология</div>
+    <h1>Живееш <em>чужд</em><br>живот или своя?</h1>
+    <p class="sub">Ти носиш личен код, скрит в твоята дата на раждане.<br>В него са вписани твоите таланти, уроци, мисия и причините за повтарящите се грешки.</p>
+    <div class="social-proof">
+      <strong>800+</strong>
+      жени вече разчетоха своя код
+    </div>
+    <div class="testimonial">
+      <p>„За 4 часа разбрах повече за себе си, отколкото за 10 години терапия."</p>
+      <span>— Мария, 34 г.</span>
+    </div>
+    <div class="testimonial">
+      <p>„Видях защо повтарям едни и същи грешки в отношенията."</p>
+      <span>— Елена, 41 г.</span>
+    </div>
+    <div class="testimonial">
+      <p>„Най-важните 4 часа в живота ми."</p>
+      <span>— Николета, 29 г.</span>
+    </div>
+    <div class="name-wrap">
+      <input type="text" id="nameInputStep1" class="name-input" placeholder="Как се казваш?" maxlength="40" onkeydown="if(event.key==='Enter')handleName()"/>
+    </div>
+    <button class="btn btn-gold" onclick="handleName()">Да, искам да разбера своя код →</button>
+    <p class="btn-note">Безплатно · Отнема 2 минути</p>
+  </div>
+
+  <!-- ── STEP 2: Recognition ── -->
+  <div class="step" id="step2">
+    <h2>Разпознаваш ли<br>себе си?</h2>
+    <p class="step-intro">Избери отговора, който те описва най-добре</p>
+    <ul class="check-list">
+      <li class="check-item" onclick="selectAndAdvance(this,3)"><div class="check-box"></div><div class="check-text">Повтарям едни и същи грешки в отношенията, в работата, в живота</div></li>
+      <li class="check-item" onclick="selectAndAdvance(this,3)"><div class="check-box"></div><div class="check-text">Усещам, че живея чужд живот по правилата на другите, не по своите</div></li>
+      <li class="check-item" onclick="selectAndAdvance(this,3)"><div class="check-box"></div><div class="check-text">Знам, че имам таланти, но не знам как да ги открия и използвам</div></li>
+      <li class="check-item" onclick="selectAndAdvance(this,3)"><div class="check-box"></div><div class="check-text">Търся своята мисия: онова, заради което съм се родила</div></li>
+      <li class="check-item" onclick="selectAndAdvance(this,3)"><div class="check-box"></div><div class="check-text">Нося маска: пред другите изглеждам добре, но вътре нещо липсва</div></li>
+      <li class="check-item" onclick="selectAndAdvance(this,3)"><div class="check-box"></div><div class="check-text">Нищо от това не е вярно за мен</div></li>
+    </ul>
+  </div>
+
+  <!-- ── STEP 3: Promise ── -->
+  <div class="step" id="step3">
+    <h2>Ето какво ще<br>разкрием заедно</h2>
+    <p class="step-intro">Докосни сферата, която те вълнува повече</p>
+    <ul class="promise-list">
+      <li class="promise-item" onclick="selectAndAdvance(this,4)"><div class="promise-num">1</div><div class="promise-text"><strong>Личност</strong><span>Кой си ти наистинахарактерът ти, силите ти, сенчестата ти страна</span></div></li>
+      <li class="promise-item" onclick="selectAndAdvance(this,4)"><div class="promise-num">2</div><div class="promise-text"><strong>Род и духовност</strong><span>Кармичните програми, наследени от рода, и как да ги трансформираш</span></div></li>
+      <li class="promise-item" onclick="selectAndAdvance(this,4)"><div class="promise-num">3</div><div class="promise-text"><strong>Реализация</strong><span>Твоето призвание, таланти и начинът, по който се разкриваш в света</span></div></li>
+      <li class="promise-item" onclick="selectAndAdvance(this,4)"><div class="promise-num">4</div><div class="promise-text"><strong>Отношения</strong><span>Защо привличаш определени хораи как да го промениш</span></div></li>
+      <li class="promise-item" onclick="selectAndAdvance(this,4)"><div class="promise-num">5</div><div class="promise-text"><strong>Здраве</strong><span>Телесните сигнали и дълбоката ти женска мисия в този живот</span></div></li>
+    </ul>
+    <button class="btn btn-ghost" onclick="goTo(2)">← Назад</button>
+  </div>
+
+  <!-- ── STEP 4: Date ── -->
+  <div class="step" id="step4">
+    <h2>Въведи датата<br>си на раждане</h2>
+    <div class="date-wrap">
+      <label class="field-label">Дата на раждане</label>
+      <div class="date-fields">
+        <div class="date-field">
+          <input type="number" id="dobDay" placeholder="14" min="1" max="31" oninput="if(this.value.length==2)document.getElementById('dobMonth').focus()"/>
+          <div class="date-field-label">ДЕН</div>
+        </div>
+        <div class="date-field">
+          <input type="number" id="dobMonth" placeholder="07" min="1" max="12" oninput="if(this.value.length==2)document.getElementById('dobYear').focus()"/>
+          <div class="date-field-label">МЕСЕЦ</div>
+        </div>
+        <div class="date-field">
+          <input type="number" id="dobYear" placeholder="1990" min="1920" max="2010"/>
+          <div class="date-field-label">ГОДИНА</div>
+        </div>
+      </div>
+    </div>
+    <div class="highlight-box">✦ &nbsp;Твоята дата на раждане крие всичко. Сега ще я разчетем заедно.</div>
+    <button class="btn btn-gold" onclick="startCalc()">Разчети моя код →</button>
+    <p class="sub" style="margin-top:14px;margin-bottom:0;">Ще разкрием твоя личен код.</p>
+    <p class="privacy-note">🔒 Личните ти данни са защитени</p>
+    <button class="back-btn" onclick="goTo(3)">← Назад</button>
+  </div>
+
+  <!-- ── STEP 5: Loader ── -->
+  <div class="step" id="step5">
+    <div class="loader-wrap">
+      <span class="pentagram-spin">⭐</span>
+      <div class="loader-text">Разчитам твоя код<span class="loader-dots"><span>.</span><span>.</span><span>.</span></span></div>
+      <div class="loader-sub">Изчислявам твоя личен код</div>
+      <ul class="loader-spheres">
+        <li class="loader-sphere"><div class="sphere-dot" id="dot1"></div>Личност</li>
+        <li class="loader-sphere"><div class="sphere-dot" id="dot2"></div>Род и духовност</li>
+        <li class="loader-sphere"><div class="sphere-dot" id="dot3"></div>Реализация</li>
+        <li class="loader-sphere"><div class="sphere-dot" id="dot4"></div>Отношения</li>
+        <li class="loader-sphere"><div class="sphere-dot" id="dot5"></div>Здраве</li>
+        <li class="loader-sphere"><div class="sphere-dot" id="dot6"></div>Мисия</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── STEP 6: Email ── -->
+  <div class="step" id="step6">
+    <div class="eyebrow">Твоят код е изчислен ✦</div>
+    <h2>Една крачка преди<br>да видиш своя код</h2>
+    <div class="result-preview">
+      <div class="result-preview-title">ТВОЯТ ЛИЧЕН КОД · ЗАКЛЮЧЕН</div>
+      <div class="result-preview-row"><span class="label">Личност</span><span class="value">████</span></div>
+      <div class="result-preview-row"><span class="label">Род и духовност</span><span class="value">████</span></div>
+      <div class="result-preview-row"><span class="label">Реализация</span><span class="value">████</span></div>
+      <div class="result-preview-row"><span class="label">Отношения</span><span class="value">████</span></div>
+      <div class="result-preview-row"><span class="label">Здраве</span><span class="value">████</span></div>
+      <div class="result-preview-row"><span class="label">Мисия на душата</span><span class="value" id="previewNum">████</span></div>
+    </div>
+    <p class="unlock-text">Въведи своето име и имейлрезултатът се отключва веднага тук</p>
+    <div class="form-field"><input type="text" id="nameInput" placeholder="Твоето име" autocomplete="given-name"/></div>
+    <div class="form-field"><input type="email" id="emailInput" placeholder="твоят@имейл.com" autocomplete="email"/></div>
+    <button class="btn btn-gold" onclick="submitEmail()">Отключи моя код →</button>
+    <p class="gdpr-note">Няма спам. Само съдържание, което ще те накара да стъпиш на пътя си.<br>Можеш да се отпишеш по всяко време.</p>
+    <button class="back-btn" onclick="goTo(4)">← Назад</button>
+  </div>
+
+  <!-- ── STEP 7: Pentagram ── -->
+  <div class="step" id="step7">
+    <div class="eyebrow" id="resultEyebrow">Твоят код ✦</div>
+    <h2 style="font-size:clamp(20px,4.5vw,28px);margin-bottom:2px;">Твоят личен код</h2>
+    <p class="step-intro" style="margin-bottom:6px;">Докосни сфера за своя анализ</p>
+
+    <div class="penta-wrap">
+      <svg viewBox="-20 -35 520 560" xmlns="http://www.w3.org/2000/svg" class="penta-svg">
+        <defs>
+          <radialGradient id="nodeFill" cx="38%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#2d2248"/>
+            <stop offset="100%" stop-color="#0e0c17"/>
+          </radialGradient>
+          <radialGradient id="centerFill" cx="38%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#3a1c2e"/>
+            <stop offset="100%" stop-color="#150f18"/>
+          </radialGradient>
+          <radialGradient id="bgGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#2d1b69" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#0e0c17" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#e8c97a" stop-opacity="0.9"/>
+            <stop offset="50%" stop-color="#c9a84c" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#e8c97a" stop-opacity="0.9"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Background glow -->
+        <circle cx="240" cy="240" r="230" fill="url(#bgGlow)"/>
+
+        <!-- Outer decorative rings -->
+        <circle cx="240" cy="240" r="220" fill="none" stroke="#c9a84c" stroke-width="0.4" stroke-opacity="0.1" stroke-dasharray="2 7"/>
+        <circle cx="240" cy="240" r="178" fill="none" stroke="#c9a84c" stroke-width="0.3" stroke-opacity="0.07"/>
+
+        <!-- Tiny stars on outer ring at 10 positions -->
+        <g fill="#c9a84c" opacity="0.2" font-size="7" font-family="serif">
+          <text x="240" y="24" text-anchor="middle">✦</text>
+          <text x="403" y="107" text-anchor="middle">✦</text>
+          <text x="455" y="305" text-anchor="middle">✦</text>
+          <text x="349" y="460" text-anchor="middle">✦</text>
+          <text x="131" y="460" text-anchor="middle">✦</text>
+          <text x="25"  y="305" text-anchor="middle">✦</text>
+          <text x="77"  y="107" text-anchor="middle">✦</text>
+          <text x="330" y="55"  text-anchor="middle" opacity="0.12">✦</text>
+          <text x="150" y="55"  text-anchor="middle" opacity="0.12">✦</text>
+        </g>
+
+        <!-- ★ PENTAGRAM STARconnects every other vertex ★
+             Vertices (R=165, center=240,240):
+             1 Top       (240,  75) = angle -90°
+             2 TopRight  (397, 189) = angle -18°
+             3 BotRight  (337, 373) = angle  54°
+             4 BotLeft   (143, 373) = angle 126°
+             5 TopLeft   ( 83, 189) = angle 198°
+             Star path:  1→3→5→2→4→1
+        -->
+        <path class="star-path"
+              d="M240,90 L328,361 L97,194 L383,194 L152,361 Z"
+              fill="rgba(201,168,76,0.035)"
+              stroke="url(#starGrad)"
+              stroke-width="1.6"
+              stroke-linejoin="round"/>
+
+        <!-- ── Sphere external labels ── -->
+        <!-- Ред по часовниковата стрелка от горе-ляво:
+             Личност (горе-ляво) → Род и духовност (горе) → Реализация (горе-дясно)
+             → Отношения (долу-дясно) → Здраве (долу-ляво) → Мисия (център)       -->
+
+        <!-- ── NODE: Личност (97, 194) ── -->
+        <g class="sphere-node" id="gP" onclick="showSphere('personality')">
+          <circle cx="97" cy="194" r="45" fill="url(#nodeFill)" stroke="#c9a84c" stroke-width="1.8"/>
+          <text x="97" y="185" text-anchor="middle" class="penta-sphere-name">ЛИЧНОСТ</text>
+          <text x="97" y="209" text-anchor="middle" class="penta-num-svg" id="numPersonality"></text>
+        </g>
+
+        <!-- ── NODE: Род и духовност (240, 90) ── -->
+        <g class="sphere-node" id="gL" onclick="showSphere('lineage')">
+          <circle cx="240" cy="90" r="45" fill="url(#nodeFill)" stroke="#c9a84c" stroke-width="1.8"/>
+          <text x="240" y="79" text-anchor="middle" class="penta-sphere-name">РОД И</text>
+          <text x="240" y="90" text-anchor="middle" class="penta-sphere-name">ДУХОВНОСТ</text>
+          <text x="240" y="112" text-anchor="middle" class="penta-num-svg" id="numLineage"></text>
+        </g>
+
+        <!-- ── NODE: Реализация (383, 194) ── -->
+        <g class="sphere-node" id="gR" onclick="showSphere('realization')">
+          <circle cx="383" cy="194" r="45" fill="url(#nodeFill)" stroke="#c9a84c" stroke-width="1.8"/>
+          <text x="383" y="185" text-anchor="middle" class="penta-sphere-name">РЕАЛИЗАЦИЯ</text>
+          <text x="383" y="209" text-anchor="middle" class="penta-num-svg" id="numRealization"></text>
+        </g>
+
+        <!-- ── NODE: Отношения (328, 361) ── -->
+        <g class="sphere-node" id="gRel" onclick="showSphere('relationships')">
+          <circle cx="328" cy="361" r="45" fill="url(#nodeFill)" stroke="#c9a84c" stroke-width="1.8"/>
+          <text x="328" y="352" text-anchor="middle" class="penta-sphere-name">ОТНОШЕНИЯ</text>
+          <text x="328" y="376" text-anchor="middle" class="penta-num-svg" id="numRelationships"></text>
+        </g>
+
+        <!-- ── NODE: Здраве (152, 361) ── -->
+        <g class="sphere-node" id="gH" onclick="showSphere('health')">
+          <circle cx="152" cy="361" r="45" fill="url(#nodeFill)" stroke="#c9a84c" stroke-width="1.8"/>
+          <text x="152" y="352" text-anchor="middle" class="penta-sphere-name">ЗДРАВЕ</text>
+          <text x="152" y="376" text-anchor="middle" class="penta-num-svg" id="numHealth"></text>
+        </g>
+
+        <!-- ── CENTER: Мисия на душата ── -->
+        <g class="center-node" id="gM" onclick="showSphere('mission')">
+          <circle cx="240" cy="240" r="52" fill="url(#centerFill)" stroke="#d4908a" stroke-width="1.8"/>
+          <text x="240" y="230" text-anchor="middle" class="penta-center-label-svg">МИСИЯ</text>
+          <text x="240" y="242" text-anchor="middle" class="penta-center-label-svg">НА ДУШАТА</text>
+          <text x="240" y="263" text-anchor="middle" class="penta-center-num-svg" id="numMission"></text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Detail panel -->
+    <div class="sphere-detail" id="sphereDetail">
+      <p class="sphere-hint">↑ Докосни сфера за своя анализ</p>
+    </div>
+
+    <div class="highlight-box" style="margin-top:18px;">
+      Това, което виждаш тук, е само началото.<br><br>
+      В пълната сесия работим 4 часа върху твоя код.
+      Влизаме дълбоко във всяка сфера на твоя живот.<br><br>
+      Жените, преминали през тази сесия, излизат различни.
+      Не защото са се променили, а защото най-накрая са стъпили на пътя си.<br><br>
+      <strong>Тази сесия не е разход. Тя е инвестиция в себе си.</strong>
+    </div>
+    <button class="btn btn-gold" style="margin-top:16px;" onclick="window.location.href='https://www.instagram.com/polya.mifemincode/'">
+      Искам лична сесия →
+    </button>
+    <p class="btn-note">Ще се свържа с теб лично</p>
+
+    <div class="channel-box">
+      <span class="channel-icon">✦</span>
+      <div>
+        <div class="channel-label">Следи ни в социалните мрежи</div>
+        <div class="channel-links">
+          <a href="#" class="channel-link">Instagram</a>
+          <span style="color:var(--muted);opacity:.4">·</span>
+          <a href="#" class="channel-link">Facebook</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ── Navigation ──────────────────────────────────────────────
+let currentStep = 1;
+const TOTAL = 7;
+let penta = {};
+let userName = '';
+
+// Intro fade-out
+setTimeout(() => {
+  const intro = document.getElementById('introScreen');
+  intro.classList.add('fade-out');
+  setTimeout(() => { intro.style.display = 'none'; }, 1000);
+}, 4200);
+
+function handleName() {
+  const val = document.getElementById('nameInputStep1').value.trim();
+  if (val) userName = val;
+  if (userName) {
+    document.getElementById('resultEyebrow').textContent = userName + ', твоят код ✦';
+    const h2 = document.querySelector('#step7 h2');
+    if (h2) h2.textContent = userName + ', това е твоят личен код';
+    const ni = document.getElementById('nameInput');
+    if (ni) ni.value = userName;
+  }
+  goTo(2);
+}
+
+function goTo(n) {
+  document.getElementById('step'+currentStep).classList.remove('active');
+  currentStep = n;
+  document.getElementById('step'+currentStep).classList.add('active');
+  const pct = (n/TOTAL)*100;
+  document.getElementById('progressFill').style.width = pct+'%';
+  const label = n < 7 ? 'Стъпка '+n+' от 6' : 'Твоят код ✦';
+  document.getElementById('progressLabel').textContent = label;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function selectAndAdvance(el, next) {
+  el.classList.add('checked');
+  setTimeout(() => goTo(next), 340);
+}
+
+// ── Formula ─────────────────────────────────────────────────
+// Личност        = reduce19(digitSum(DD))
+// Род            = reduce19(digitSum(MM))
+// Реализация     = reduce19(digitSum(YYYY))
+// Отношения      = reduce19(Личност + Род + Реализация)
+// Здраве         = reduce19(Личност + Род + Реализация + Отношения)
+// Мисия          = reduce19(Личност + Род + Реализация + Отношения + Здраве)
+
+function dsum(n) {
+  return String(n).split('').reduce((a,c) => a+parseInt(c), 0);
+}
+function reduce19(n) {
+  while (n > 9) n = dsum(n);
+  return n;
+}
+function calcPenta(d, m, y) {
+  const p   = reduce19(dsum(d));
+  const l   = reduce19(dsum(m));
+  const r   = reduce19(dsum(y));
+  const rel = reduce19(p + l + r);
+  const h   = reduce19(p + l + r + rel);
+  const mis = reduce19(p + l + r + rel + h);
+  return {personality:p, lineage:l, realization:r, relationships:rel, health:h, mission:mis};
+}
+
+function startCalc() {
+  const d = document.getElementById('dobDay').value;
+  const m = document.getElementById('dobMonth').value;
+  const y = document.getElementById('dobYear').value;
+  if (!d || !m || !y || y.length < 4) { alert('Моля, въведи пълна дата на раждане.'); return; }
+
+  penta = calcPenta(parseInt(d), parseInt(m), parseInt(y));
+  goTo(5);
+
+  ['dot1','dot2','dot3','dot4','dot5'].forEach((id,i) => {
+    setTimeout(() => document.getElementById(id).classList.add('lit'), 700 + i*700);
+  });
+  setTimeout(() => goTo(6), 5000);
+}
+
+function submitEmail() {
+  const name  = document.getElementById('nameInput').value.trim();
+  const email = document.getElementById('emailInput').value.trim();
+  if (!name)  { alert('Моля, въведи своето име.'); return; }
+  if (!email || !email.includes('@')) { alert('Моля, въведи валиден имейл адрес.'); return; }
+
+  // TODO: свържи с твоя имейл провайдер (Mailchimp, ActiveCampaign и др.)
+  console.log('Lead:', {name, email, penta});
+
+  // Populate numbers
+  document.getElementById('numPersonality').textContent   = penta.personality;
+  document.getElementById('numLineage').textContent       = penta.lineage;
+  document.getElementById('numRealization').textContent   = penta.realization;
+  document.getElementById('numRelationships').textContent = penta.relationships;
+  document.getElementById('numHealth').textContent        = penta.health;
+  document.getElementById('numMission').textContent       = penta.mission;
+  document.getElementById('resultEyebrow').textContent    = name+', твоят код ✦';
+
+  goTo(7);
+  setTimeout(() => showSphere('mission'), 2600); // auto-open after star draws
+}
+
+// ── Sphere descriptions ─────────────────────────────────────
+const SPHERES = {
+  personality:   'Личност',
+  lineage:       'Род и духовност',
+  realization:   'Реализация',
+  relationships: 'Отношения',
+  health:        'Здраве',
+  mission:       'Мисия на душата',
+};
+
+const NODE_MAP = {
+  personality:'gP', lineage:'gL', realization:'gR',
+  relationships:'gRel', health:'gH', mission:'gM'
+};
+
+// Data: title, body, plus[5], minus[5]
+const DATA = {
+  personality: {
+    1:{title:'Лидерът', body:'Ти си родена да водиш. Носиш в себе си силата да тръгваш пръва,когато другите чакат, ти вече действаш. Трябва само да позволиш на тази сила да те направлява.',
+      plus:['Тръгваш от нулата без да чакаш разрешение','Вдъхновяваш другите с личен пример','Имаш естествен авторитет, който другите усещат','Умееш да вземаш решения бързо и ясно','Независима си и разчиташ на себе си'],
+      minus:['Трудно ти е да приемаш помощ от другите','Понякога си прекалено упорита дори когато грешиш','Склонна си да доминираш в отношенията неусетно','Нетърпелива си когато другите са по-бавни от теб','Забравяш да питаш преди да действаш сама']},
+    2:{title:'Дипломатът', body:'Ти усещаш другите по-добре от себе си. Носиш дар за мир и хармония,и понякога плащаш за него с мълчание за собствените си нужди. Твоята чувствителност е сила, не слабост.',
+      plus:['Усещаш емоциите на другите преди те да са проговорили','Умееш да създаваш мир там, където има напрежение','Интуицията ти е изключително точна','Изграждаш дълбоки и доверени връзки','Умееш да намираш общо между противоположни гледни точки'],
+      minus:['Трудно ти е да кажеш "не" дори когато трябва','Зависиш от одобрението на другите повече, отколкото признаваш','Потискаш собствените си нужди заради чужд комфорт','Трудно вземаш решения сама без да се консултираш','Поемаш чуждата болка като своя']},
+    3:{title:'Творецът', body:'Ти докосваш света с думи, красота и изразителност. Ражда си се, когато се изразяваш свободно,и заглъхваш, когато някой потиска гласа ти. Твоето творчество е мисия, не хоби.',
+      plus:['Изразяваш се с лекота,с думи, с тяло, с образи','Носиш радост и живост навсякъде, където отидеш','Харизматична си и привличаш хората естествено','Умееш да вдъхновяваш другите да творят','Виждаш красота там, където другите не я забелязват'],
+      minus:['Разпиляваш енергията си в твърде много посоки','Самосъмнението те спира точно когато трябва да действаш','Трудно ти е да довършваш проектите, които започваш','При стрес ставаш повърхностна и неуловима','Зависиш от публиката,одобрението те храни и изтощава']},
+    4:{title:'Строителят', body:'Ти изграждаш. С търпение, методичност и постоянство създаваш неща, които траят. Понякога обаче забравяш да живееш по пътя,прекалено заета с плана.',
+      plus:['Постоянна си и довършваш това, което започваш','Надеждна си,хората знаят, че могат да разчитат на теб','Умееш да изграждаш системи и ред от хаос','Практична си и виждаш ясно какво трябва да се направи','Изграждаш нещо трайно, което остава след теб'],
+      minus:['Страхуваш се от промяна дори когато тя е необходима','Ставаш ригидна и трудно пускаш контрола','Жертваш радостта и спонтанността заради задълженията','Трудно ти е да делегираш,вярваш само на себе си','Работиш твърде много и се забравяш в задачите']},
+    5:{title:'Свободният дух', body:'Ти се раждаш в промяната. Динамична, любопитна, адаптивна,задушаваш се в рамки и разцъфтяваш в новото. Урокът ти е да намериш свободата вътре, не само отвън.',
+      plus:['Адаптираш се бързо към всяка нова ситуация','Харизматична и магнетична,привличаш хората с енергията си','Умееш да намираш изходи там, където другите виждат стени','Любопитна си и непрекъснато се учиш и развиваш','Вдъхновяваш другите да пробват нещо ново'],
+      minus:['Трудно ти е да се ангажираш и да останеш на едно място','Непостоянна си,губиш интерес бързо след началния ентусиазъм','Бягаш когато нещата се задълбочат и поискат отдаденост','Трудно завършваш това, което с ентусиазъм си започнала','Страхуваш се от скуката повече от провала']},
+    6:{title:'Любящата', body:'Ти даваш безкрайно. Топлата ти природа, чувството ти за красота и грижата ти са дар,но даваш толкова, че понякога забравяш да оставиш нещо и за себе си.',
+      plus:['Топлотата ти е усетима веднага,хората се успокояват до теб','Създаваш красота и уют навсякъде, където живееш','Грижиш се за другите с дълбока отдаденост и любов','Имаш силно чувство за отговорност към семейството','Естетичният ти усет е изключителен,виждаш как всичко може да е красиво'],
+      minus:['Жертваш себе си заради другите и после се чувстваш изпразнена','Перфекционизмът ти те изморява,никога не е достатъчно добре','Трудно приемаш несъвършенствата,на другите и на себе си','Натоварваш се с отговорности, които не са твои','Трудно поставяш граници дори когато много ти е нужно']},
+    7:{title:'Мъдрецът', body:'Ти търсиш смисъл зад всяко явление. Дълбока, аналитична, духовна,мислиш повече, отколкото говориш. Твоята мъдрост е рядка, но само ако намериш смелост да я споделяш.',
+      plus:['Интуицията ти е дълбока и почти никога не те лъже','Аналитичният ти ум вижда неща, които другите пропускат','Духовно чувствителна си и усещаш невидимото','Способна си на истинска дълбочина в разговорите','Намираш смисъл и знание там, където другите виждат само факти'],
+      minus:['Затваряш се в себе си когато ти е трудно','Свръханализираш и спираш на мисълта вместо да действаш','Изолираш се при стрес вместо да потърсиш подкрепа','Трудно ти е да се довериш на нови хора','Задържаш мъдростта за себе си вместо да я споделяш']},
+    8:{title:'Силната', body:'Ти привличаш изобилие и авторитет. Амбициозна, резултатна, с естествена власт,и понякога толкова фокусирана върху целта, че забравяш да усетиш пътя.',
+      plus:['Амбицията ти е истинска,знаеш какво искаш и отиваш към него','Имаш естествен авторитет, който хората уважават','Привличаш ресурси, възможности и изобилие','Резултатна си,завършваш, постигаш, материализираш','Способна си да управляваш и да водиш големи неща'],
+      minus:['Трудно ти е да показваш уязвимост дори пред близките','Нуждаеш се от контрол и трудно делегираш','Работохоличка си,работата лесно поглъща всичко останало','Страхуваш се от провала повече, отколкото го признаваш','Понякога забравяш нежността в преследването на резултата']},
+    9:{title:'Хуманистът', body:'Ти носиш мъдрост, придобита чрез преживяно. Щедра, дълбока, с мисия по-голяма от теб самата,и понякога толкова заета с другите, че забравяш за себе си.',
+      plus:['Мъдростта ти идва от реален опит, не от теория','Великодушна си по природа,даваш без да броиш','Умееш да виждаш по-голямата картина зад всяко събитие','Способна си на дълбоко служение на кауза или общност','Трансформиращо въздействие имаш върху хората около теб'],
+      minus:['Трудно завършваш цикли,задържаш старото твърде дълго','Поемаш чуждата болка като своя и се изтощаваш','Идеализмът ти понякога те откъсва от реалността','Трудно ти е да поставиш себе си първо без чувство на вина','Склонна си да даваш без да попълваш собствения си резервоар']},
+  },
+  lineage: {
+    1:{title:'Род на лидери', body:'В твоя род има сила и независимост. Учена си да бъдеш силна,може би на цената на нежността. Тази родова сила те крепи, но и те ограничава там, където имаш нужда от мекота.',
+      plus:['Носиш родова сила и воля, която те крепи в трудни моменти','Пионерски дух тече в кръвта ти,обичаш да откривата','Способна си да водиш естествено, без да се обясняваш','Независимостта ти е родово наследство,разчиташ на себе си','Имаш смелост да тръгваш пръва там, където другите чакат'],
+      minus:['В рода е имало липса на нежност и ти носиш тази рана','Трудно приемаш собствената си слабост,научена си да бъдеш "силна"','Самотата на водача е позната родова тема','Показването на уязвимост ти изглежда като слабост','Очакваш от себе си постоянна сила без право на почивка']},
+    2:{title:'Род на дипломати', body:'В твоя род мирът е пазен на всяка цена. Научена си да мълчиш, да успокояваш, да държиш нещата заедно. Неизказаните истини тежат в родовата ти история.',
+      plus:['Носиш родова емпатия и дълбока грижа за другите','Умееш да създаваш мир и хармония в напрегнати ситуации','Чувствителна си към нуждите на хората около теб','Изграждаш доверие лесно,хората се отварят пред теб','Интуицията ти за отношенията е родово развита и точна'],
+      minus:['В рода са потискани емоции заради запазване на мира','Страхуваш се от конфликт,научена си, че той руши всичко','Носиш неизказани родови истини, които тежат','Трудно изразяваш гнева си,изглежда опасно','Вземаш върху себе си чуждите емоционални тежести по родов навик']},
+    3:{title:'Род на творци', body:'Изкуство, думи и красота текат в кръвта ти. Но може би родът е потискал изразяването,"не прекалявай", "не се показвай". Твоята задача е да освободиш този глас.',
+      plus:['Творческа сила е вградена в родовата ти ДНК','Имаш естествен усет към красотата и изразяването','Артистичната ти природа е наследство, не случайност','Думите ти имат тежест,умееш да докосваш хората','Лесно намираш оригинални решения и нови гледни точки'],
+      minus:['В рода може да е имало забрана "не се показвай прекалено"','Себеизразяването ти е потискано директно или косвено','Страхуваш се от видимостта,вътрешно чакаш да бъдеш спряна','Самосъмнението ти е родово,научена си да се свиваш','Трудно приемаш похвали и признание за таланта си']},
+    4:{title:'Род на строители', body:'В твоя род работата и стабилността са свещени ценности. Издръжливост, дълг, постоянство,понякога на цената на радостта и спонтанността.',
+      plus:['Носиш родова надеждност и дума, на която може да се разчита','Работоспособността ти е изключителна,не се отказваш лесно','Практична си и умееш да правиш реални неща от идеи','Изграждаш стабилни основи за себе си и хората около теб','Дисциплинирана си и завършваш това, което поемаш'],
+      minus:['В рода "радостта е лукс",сериозността е норма','Трудно ти е да се отпуснеш без чувство за вина','Носиш родово убеждение, че стойността ти е в това, което правиш','Потискаш емоциите заради функционалността,"справяй се"','Страхуваш се от нестабилност, защото родово тя е опасна']},
+    5:{title:'Род на свободни', body:'В твоя род има движение и промяна,и може би нестабилност. Научена си да оцеляваш, да се адаптираш, да намираш изход. Дълбоко в теб търсиш корените, които рядко си имала.',
+      plus:['Носиш родова адаптивност,справяш се при всякакви условия','Смела си в промяната, защото родово тя не е непозната','Свободолюбивата ти природа е наследство на поколения','Умееш да намираш ресурси и пътища дори без сигурна основа','Гъвкава си и не се счупваш лесно при трудности'],
+      minus:['В рода е имало нестабилност, която е оставила белег','Трудно пускаш корени,дълбоко вярваш, че нищо не трае','Страхуваш се от ангажираност, защото родово "нещата свършват"','Понякога ти липсва усещане за принадлежност и корени','Трудно ти е да се доверяваш на постоянното и сигурното']},
+    6:{title:'Род на грижовни', body:'В твоя род любовта се заслужава чрез даване. Учена си, че трябва да се докажеш чрез жертва и грижа. Родовата ти рана е в объркването между любовта и самоотречението.',
+      plus:['Носиш родова способност за дълбока грижа и любов','Отговорна си по природа,поемаш задълженията си сериозно','Топлотата ти е родово наследство,хората я усещат','Умееш да създаваш уют, дом и хармония около теб','Вярна и преданна си в отношенията,не изоставяш лесно'],
+      minus:['Родово любовта е свързана с жертване,обичаш, като се откажеш от нещо','Себезаличаването е познат родов модел при теб','Чувстваш се виновна когато поставиш себе си първо','Тежестта на отговорността понякога е непоносима, но не я показваш','Трудно поемаш грижа за себе си,даването е по-познато от получаването']},
+    7:{title:'Род на мъдреци', body:'В твоя род има дълбочина, духовност и тайни. Може да има мистика, търсене, различност. Научена си да мислиш дълбоко,понякога толкова дълбоко, че се изолираш.',
+      plus:['Носиш родова мъдрост, натрупана през поколения','Духовно чувствителна си,усещаш дълбочините на живота','Аналитичният ти ум е родово развит и проницателен','Интуицията ти е силна и обикновено права','Умееш да намираш смисъл там, където другите виждат само хаос'],
+      minus:['Самотата на "различния" е родова тема в твоята история','Трудно изразяваш чувствата си,мислите са по-безопасни','Склонна си към изолация когато животът е труден','Недоверието ти към другите е родово,предпазваш се','Затваряш се вместо да потърсиш подкрепа при нужда']},
+    8:{title:'Род на властни', body:'В твоя род парите, властта и контролът са сложни теми. Може да има силни личности, конфликти около ресурси или доминация. Твоята задача е да наследиш силата и да оставиш раните.',
+      plus:['Носиш родова сила и способност да се справяш с ресурси','Амбицията ти е родово наследство,знаеш как се постига','Имаш материален инстинкт,усещаш изобилието и как се привлича','Способна си да поемаш власт и отговорност с увереност','Устойчива си на натиск,родово си научена да издържаш'],
+      minus:['В рода може да е имало власт без любов,жесток модел','Доминацията е родов модел, от който трябва да се освободиш','Страхуваш се от бедността или загубата на контрол дълбоко в себе си','Трудно ти е да показваш нежност,родово тя е знак за слабост','Сложните чувства около парите и успеха са родово наследство']},
+    9:{title:'Род на служители', body:'В твоя род се служи на другите,понякога за сметка на себе си. Жертвата и себеотричането са родови теми, с които трябва да намериш своя баланс.',
+      plus:['Носиш родова мъдрост, изстрадана чрез реален опит','Великодушието ти е дълбоко,даваш от сърце','Способна си на дълбоко съпричастие към чуждата болка','Имаш усет за по-голямата картина и смисъла зад нещата','Служенето ти идва от истинско място,не е поза'],
+      minus:['Родовото себеотричане е модел, който повтаряш неусетно','Прегарянето е родов риск,даваш докато не останеш празна','Трудно ти е да поставиш собствените си нужди на първо място','Носиш родово убеждение, че трябва да заслужиш правото си да съществуваш','Губиш себе си в другите по познат родов начин']},
+  },
+  realization: {
+    1:{title:'Лидерска реализация', body:'Реализираш се когато водиш, създаваш и действаш самостоятелно. Работата под чужда воля те задушава,имаш нужда от собствено пространство и собствена посока.',
+      plus:['Предприемаческият дух ти е вроден,създаваш от нулата','Реализираш се чрез лидерство и самостоятелност','Иновативна си,намираш нови подходи и решения','Смела си да тръгваш пръва в непознати посоки','Реализацията ти вдъхновява другите да тръгват след теб'],
+      minus:['Трудно ти е да работиш в екип под чужда посока','Нетърпелива си когато реализацията е по-бавна от очакванията ти','Страхуваш се от провала повече, отколкото го признаваш','Склонна си да поемаш твърде много и да се претоварваш','Трудно делегираш,вярваш, че само ти ще го направиш правилно']},
+    2:{title:'Дипломатска реализация', body:'Реализираш се чрез отношения, партньорства и помощ на другите. Самостоятелността те кара да се чувстваш изгубена,разцъфтяваш в сътрудничество и смислена връзка.',
+      plus:['Реализираш се чрез помощ, коучинг и съпровождане на другите','Партньорствата ти носят резултати,работиш прекрасно с правилните хора','Хармонична работна среда е твоята суперсила','Умееш да медиираш и да намираш общо там, където е трудно','Интуицията ти за хората е твой ресурс в реализацията'],
+      minus:['Потискаш собствените нужди заради колегите и партньорите','Трудно вземаш решения сама,търсиш потвърждение','Зависиш от одобрението на другите за да се чувстваш успешна','Трудно ти е да се изявиш в конкурентна среда','Избягваш конфликти дори когато те биха ти помогнали да се развиеш']},
+    3:{title:'Творческа реализация', body:'Реализираш се чрез творчество, думи и красота. Рутинната работа те убива,имаш нужда от вдъхновение, изразяване и пространство да бъдеш себе си.',
+      plus:['Творческата реализация е твоята естествена среда','Комуникираш с лекота и влияние,думите ти имат тежест','Вдъхновяваш другите с автентичността и живостта си','Изразителна си и привличаш вниманието естествено','Виждаш красота и възможности там, където другите не поглеждат'],
+      minus:['Самосъмнението те спира точно когато трябва да покажеш работата си','Разпиляваш енергията в твърде много проекти едновременно','Прокрастинираш когато не се чувстваш вдъхновена','Трудно ти е да се дисциплинираш без външна структура','Зависиш от признанието за да продължиш напред']},
+    4:{title:'Строителска реализация', body:'Реализираш се чрез системи, ред и дългосрочно изграждане. Хаосът и непоследователността те изморяват,имаш нужда от план, структура и реални резултати.',
+      plus:['Организираш и изграждаш системи с изключително умение','Надеждна си в работата,хората разчитат на теб и знаят защо','Практична стойност е в основата на всичко, което правиш','Изграждаш нещо трайно,работата ти издържа теста на времето','Дисциплинирана и последователна си в дългосрочни проекти'],
+      minus:['Страхуваш се от промяна дори когато тя би те освободила','Прекаленият ти контрол пречи на творчеството и гъвкавостта','Трудно делегираш задачи,не вярваш, че ще бъде направено правилно','Работиш твърде много и жертваш живота заради продуктивността','Трудно приемаш нови подходи ако не са "доказани"']},
+    5:{title:'Свободна реализация', body:'Реализираш се чрез разнообразие, движение и непрестанна промяна. Едно и също място, едни и същи задачи за цял живот те задушава,нуждаеш се от свобода да изследваш.',
+      plus:['Адаптираш се към всяка среда с лекота и харизма','Привличаш хората с живата си и заразителна енергия','Намираш творчески изходи там, където другите се предават','Разнообразието в работата те прави по-продуктивна, не по-малко','Реализираш се чрез вдъхновяване на другите да живеят по-пълноценно'],
+      minus:['Непостоянна си,губиш интерес след първоначалното вълнение','Страхуваш се от ангажираността с дългосрочни проекти','Трудно завършваш нещата до край преди да тръгнеш към следващото','Разпиляваш таланта си в твърде много посоки едновременно','Избягваш дълбокото потапяне, защото изглежда скучно']},
+    6:{title:'Хармонична реализация', body:'Реализираш се чрез красота, грижа и хармония. Създаваш среди и отношения, в които хората процъфтяват. Твоята суперсила е да виждаш как всичко може да бъде по-добре.',
+      plus:['Естетичният ти усет е изключителен ресурс в реализацията ти','Грижата за другите е твоята природна роля и сила','Умееш да създаваш хармония в среди, пълни с напрежение','Вдъхновяваш с личния си пример как да се живее красиво','Надеждна и отговорна си,хората търсят твоето мнение и ръководство'],
+      minus:['Перфекционизмът те спира,изчакваш да е "готово" преди да покажеш','Самокритична си до болка,никога не е достатъчно добро','Трудно приемаш несъвършенствата на процеса и на хората','Претоварваш се с чужди задачи, защото не можеш да откажеш','Губиш себе си в грижата за другите и забравяш собствените си цели']},
+    7:{title:'Духовна реализация', body:'Реализираш се чрез знание, изследване и мъдрост. Имаш нужда от тишина и дълбочина,повърхностното те изморява. Твоят ресурс е в разбирането на скритото.',
+      plus:['Носиш дълбоко и специализирано знание в избраната от теб сфера','Духовната ти чувствителност е ресурс, не пречка','Аналитичният ти ум вижда слоеве, невидими за другите','Мъдростта ти е рядка и хората я търсят когато имат нужда','Умееш да намираш отговори в тишина и вглъбяване'],
+      minus:['Склонна си към изолация,работиш по-добре сама, но се откъсваш','Свръханализираш и трудно преминаваш от мисъл към действие','Задържаш знанието и мъдростта си заради перфекционизъм','Трудно споделяш с другите,чувстваш, че не са готови','Страхуваш се от видимостта, която носи реализацията']},
+    8:{title:'Бизнес реализация', body:'Реализираш се чрез управление, бизнес и материализиране. Имаш капацитет за голям успех,и понякога именно успехът те плаши повече от провала.',
+      plus:['Бизнес инстинктът ти е изострен,усещаш възможностите','Авторитетна си по природа,хората те следват и уважават','Материализираш идеи в реални резултати с умение','Привличаш ресурси, партньори и изобилие в реализацията си','Способна си да управляваш голяма отговорност без да се губиш'],
+      minus:['Страхуваш се от собствения успех и самосаботираш неусетно','Работохоличеството ти е реален риск,работата поглъща всичко','Трудно пускаш контрола дори когато е необходимо','Нуждата ти от постигане понякога замества нуждата от живот','Трудно показваш уязвимост и нежност в работната среда']},
+    9:{title:'Хуманистична реализация', body:'Реализираш се чрез мисия и служение на нещо по-голямо от теб. Работата с дълбок смисъл е твоята храна,безсмисленото бързо те изтощава.',
+      plus:['Реализираш се когато работата ти служи на по-голяма цел','Мъдростта ти идва от дълбоко преживян опит,тя е реална','Дълбоко съзнание за смисъла е твоят природен компас','Хуманното и мисионерското в теб привличат хора с кауза','Вдъхновяваш чрез личния пример на трансформация'],
+      minus:['Прегарянето е твой основен риск,мисията поглъща всичко','Трудно ти е да кажеш "не" на хора с нужда от помощ','Идеализмът понякога те откъсва от практическата реалност','Трудно завършваш цикли и затваряш стари глави','Забравяш да се грижиш за себе си в служенето на другите']},
+  },
+  relationships: {
+    1:{title:'Независими отношения', body:'В отношенията търсиш равен партньор,някой, когото уважаваш и от когото се уважаваш. Урокът ти е да се отдадеш без да губиш себе си.',
+      plus:['Привличаш силни и независими партньори, достойни за теб','Носиш равноправие и взаимно уважение в отношенията','Независима си и не се нуждаеш от партньора за самооценка','Честна и директна си,казваш това, което мислиш','Умееш да бъдеш вдъхновение за партньора си'],
+      minus:['Склонна си към борба за доминация без да го забелязваш','Трудно ти е да се предадеш и да позволиш на другия да те водéи','Самотата е позната ти спътница,понякога я избираш пред компромис','Трудно молиш за помощ и подкрепа дори от партньора си','Нетърпелива си когато другият е по-бавен или по-несигурен от теб']},
+    2:{title:'Зависими отношения', body:'В отношенията се посвещаваш изцяло. Обичаш дълбоко и истински,понякога толкова, че забравяш къде свършваш ти и започва другият.',
+      plus:['Умееш да обичаш дълбоко и с цялото си същество','Нежна и грижовна си,партньорът се чувства видян до теб','Вярна и преданна си,не изоставяш лесно','Интуитивно усещаш от какво се нуждае другият','Създаваш дълбока емоционална близост и доверие'],
+      minus:['Даваш повече отколкото получаваш и после се чувстваш изпразнена','Губиш себе си в партньора,нуждите ти стават невидими','Страхуваш се от самотата и понякога оставаш прекалено дълго','Зависиш от одобрението и любовта на партньора за да се чувстваш цяла','Трудно поставяш граници,казваш "да" дори когато искаш "не"']},
+    3:{title:'Вдъхновяващи отношения', body:'В отношенията търсиш вдъхновение, страст и комуникация. Привличаш интересни, творчески и живи хора,и понякога хаоса, който идва с тях.',
+      plus:['Привличаш творчески и харизматични партньори','Внасяш радост, игривост и вдъхновение в отношенията','Комуникираш с лекота и откритост,думите не са ти трудни','Отношенията ти са живи и пълни с енергия','Умееш да виждаш най-доброто в партньора и да го вдъхновяваш'],
+      minus:['Търсиш вълнението и губиш интерес когато то отшуми','Трудно задълбочаваш отношенията,страхуваш се от скуката','Непостоянна си в чувствата,едното и другото се менят бързо','Избягваш трудните разговори и предпочиташ лекото','Привличаш хора, с които е вълнуващо, но не е сигурно']},
+    4:{title:'Стабилни отношения', body:'В отношенията търсиш сигурност и надеждност. Привличаш партньори, на които може да се разчита,и понякога стабилността идва за сметка на страстта.',
+      plus:['Носиш надеждност и сигурност в отношенията','Вярна и преданна си,партньорът ти знае, че сте заедно за дълго','Практична и конкретна си,действаш, не само обещаваш','Изграждаш стабилна основа за дома и семейството','Трайна си в любовта,не изоставяш при първата трудност'],
+      minus:['Жертваш страстта и спонтанността заради стабилността','Ригидна си в отношенията,трудно се адаптираш при промяна','Трудно приемаш когато партньорът иска нещо различно от плана','Понякога контролираш прекалено под формата на "грижа"','Потискаш собствените желания за сметка на "правилното"']},
+    5:{title:'Свободни отношения', body:'В отношенията имаш нужда от пространство и свобода. Привличаш авантюристи и свободни духове,и понякога точно ангажираността те плаши.',
+      plus:['Внасяш приключение, енергия и ентусиазъм в отношенията','Партньорите ти се чувстват живи и свободни до теб','Харизматична си и привличаш интересни хора с лекота','Умееш да се адаптираш и да намериш начин при всяка ситуация','Никога не е скучно с теб,живостта ти е заразителна'],
+      minus:['Страхуваш се от ангажираност и бягаш когато стане сериозно','Избягваш задълбочаване при трудни моменти в отношенията','Нестабилна си в чувствата,горещо и студено се менят','Нуждата ти от свобода понякога наранява партньора','Трудно ти е да останеш дълго в нещо, след като вълнението отмине']},
+    6:{title:'Хармонични отношения', body:'В отношенията даваш безкрайно и обичаш дълбоко. Топла, грижовна, красива,и понякога изчерпана от даването без да получаваш.',
+      plus:['Обичаш дълбоко и с цялата си топлота и красота','Носиш хармония и уют в отношенията си','Грижиш се за партньора с отдаденост и нежност','Вярна и преданна си,ценността ти в отношенията е огромна','Умееш да виждаш красивото в другия и да го огледаш обратно'],
+      minus:['Даваш повече отколкото получаваш и тихо се изпразваш','Избираш партньори, на които се грижиш,вместо такива, които се грижат за теб','Жертваш себе си заради хармонията в отношението','Трудно изразяваш собствените нужди,не искаш да натовариш','Перфекционизмът ти отравя близостта,никога не е достатъчно добре']},
+    7:{title:'Духовни отношения', body:'В отношенията търсиш дълбочина, интелект и духовна връзка. Повърхностното те изморява,имаш нужда от партньор, с когото можеш да се потопиш надълбоко.',
+      plus:['Привличаш интелектуалци и духовно развити партньори','Носиш дълбочина в отношенията,нищо не е повърхностно','Вярна и преданна си веднъж щом се довериш','Умееш да разбираш партньора на дълбоко ниво','Интуицията ти за хората е изострена и точна'],
+      minus:['Трудно показваш уязвимост,интелектът е по-лесен от сърцето','Изолираш се от партньора когато ти е трудно вместо да потърсиш близост','Недоверието ти забавя отварянето и изграждането на близост','Изисканата ти природа понякога дистанцира хората близо до теб','Трудно ти е да балансираш интелекта и физическата близост']},
+    8:{title:'Силни отношения', body:'В отношенията привличаш успешни и силни партньори. Мощна и страстна връзка,понякога бойно поле за власт и признание.',
+      plus:['Привличаш успешни, амбициозни и силни партньори','Взаимното уважение е основа на отношенията ти','Страстна и отдадена си когато се чувстваш равнопоставена','Мощна и трансформираща е връзката когато е здрава','Подкрепяш успеха на партньора и той твоя'],
+      minus:['Склонна си към борба за власт дори с любовта като фон','Трудно показваш нежност,изглежда като слабост','Надпреварата с партньора може да разруши близостта','Нуждата ти от контрол влиза в отношенията неусетно','Трудно ти е да се предадеш на любовта без да изгубиш контрол']},
+    9:{title:'Мисионерски отношения', body:'В отношенията привличаш хора с потенциал за трансформация. Обичаш дълбоко и мъдро,урокът ти е да обичаш без да спасяваш.',
+      plus:['Дълбоко разбираш партньора си,виждаш потенциала му','Обичаш мъдро и зряло,с граница и с дълбочина','Трансформиращо влияние имаш върху хората, които обичаш','Умееш да прощаваш и да пускаш с любов','Привличаш хора с дълбочина и история за преодоляване'],
+      minus:['Склонна си да избираш "наранени" хора, на които да помагаш','Опитваш се да поправиш партньора вместо да го обичаш такъв, какъвто е','Прегарянето е реален риск когато обичаш някой в трудност','Идеализираш партньора и после се разочароваш от реалността','Трудно ти е да приключиш отношение дори когато то ти вреди']},
+  },
+  health: {
+    1:{title:'Здраве на лидер', body:'Тялото ти е директно свързано с контрола. Когато се отказваш от себе си или поемаш твърде много, сигналът идва ясно,главоболие, напрежение, замор. Тялото те познава.',
+      plus:['Носиш силна витална енергия и физически капацитет','Бързо се възстановяваш след болест или изтощение','Физическата ти сила е ресурс, когато я уважаваш','Движението и активността са твоята естествена медицина','Умееш да поставяш здравето като приоритет когато решиш'],
+      minus:['Напрежение в главата и гърба са класически ти сигнали','Игнорираш тялото заради цели и задачи,до спукването','Контролът и стресът от него директно се усещат физически','Трудно ти е да починеш без чувство за вина за неизвършеното','Боледуваш когато тялото реши сам да те спре']},
+    2:{title:'Здраве на дипломата', body:'Тялото ти поема чуждия стрес. Чувствителна си на физическо ниво към емоционалните напрежения около теб. Стомахът и тревожността са твоите честни сигнали за изгубени граници.',
+      plus:['Чувствителна си към сигналите на тялото,усещаш рано','Интуицията за здраве е развита,знаеш кога нещо не е наред','Умееш да се грижиш за себе си с нежност когато позволиш','Успокояващите ритуали и рутини ти дават реална почивка','Емоционалното здраве и физическото са свързани за теб,грижиш се и за двете'],
+      minus:['Стомахът и тревожността са честите ти симптоми при стрес','Поемаш чуждите емоции физически,буквално в тялото','Имунитетът ти пада когато изгубиш границите си','Трудно ти е да разграничиш своята болка от чуждата','Тялото реагира на всяко напрежение в отношенията около теб']},
+    3:{title:'Здраве на твореца', body:'Когато не се изразяваш, тялото говори вместо теб. Гърлото, щитовидната жлеза и кожата са твоите огледала на потиснатия глас.',
+      plus:['Творческото изразяване буквално те лекува и зарежда','Радостта е твоято лекарство,когато е присъстваща, тялото е добре','Движението и изразяването с тялото те освобождават от напрежение','Енергийните ти резерви са огромни когато се чувстваш вдъхновена','Смехът и игривостта са твоя имунитет'],
+      minus:['Гърлото и щитовидната жлеза реагират при потиснат глас','Кожни проблеми се появяват когато не се изразяваш','Тялото замлъква когато гласът ти е потиснат прекалено дълго','Тревожността идва когато творчеството е блокирано','Боледуваш по-лесно в среди, където не можеш да бъдеш себе си']},
+    4:{title:'Здраве на строителя', body:'Прекалената работа удря гръбнака и ставите. Тялото ти търси ред и ритъм,и се разболява когато ги няма или ги има прекалено.',
+      plus:['Физическата издръжливост е твоя забележителна сила','Дисциплинирана си в здравословните навици когато ги поставиш','Земните практики,ходене, готвене, работа с ръце,те лекуват','Редовният ритъм е твоята база за физическо и психическо здраве','Умееш да изградиш здравна рутина и да я спазваш'],
+      minus:['Гръбнакът и ставите поемат напрежението от прекалена работа','Умората от свръхработа се натрупва тихо и после удря силно','Пренебрегваш почивката,тя изглежда "незаслужена"','Тялото ти дава сигнали бавно, но когато заговори,говори силно','Трудно ти е да спреш дори когато тялото ясно иска да спреш']},
+    5:{title:'Здраве на свободния', body:'Нервната ти система е чувствителна и реагира на всяка промяна. Тревожността е сигнал, че прекалено много неща се случват едновременно.',
+      plus:['Адаптираш се бързо физически към нови условия и среди','Обичаш движението,то е твоята естествена медицина','Активният начин на живот е твоята здравна основа','Бързо се зареждаш при промяна на средата','Любопитството ти към здравето те кара да пробваш нови подходи'],
+      minus:['Нервната система и тревожността са честите ти сигнали','Надбъбречните жлези са под постоянна стимулация,изтощават се','Трудно се отпускаш истински,умът продължава да работи','Непостоянна си в здравните навици,ентусиазъм, после изчезване','Прекалената стимулация от много неща те изморява без да го забелязваш']},
+    6:{title:'Здраве на любовта', body:'Сърцето ти и гърдите поемат неизплаканата болка. Хормоналният баланс е огледало на емоционалния ти живот,не можеш да скриеш от тялото си.',
+      plus:['Грижиш се за тялото с нежност и внимание когато позволиш','Обичаш красиви здравни ритуали,те ти носят радост','Интуитивна си към тялото,усещаш кога нещо е извън баланс','Хормоналният ти цикъл е свързан с емоционалния ти живот,познаваш го','Природните и цялостни подходи към здравето са твоята стихия'],
+      minus:['Сърцето и гърдите са зоните, където поемаш потиснатата болка','Хормоналният дисбаланс е сигнал за неизплакана и непроговорена болка','Потиснатата тъга остава физически в тялото ти','Перфекционизмът около тялото ти носи тревожност вместо здраве','Обгрижваш другите физически, а себе си поставяш последна']},
+    7:{title:'Здраве на мъдреца', body:'Нервната ти система работи постоянно,умът не спира. Тишината не е лукс за теб, тя е лечение и необходимост.',
+      plus:['Духовните практики,медитация, природа, тишина,буквално те лекуват','Интуицията ти за тялото е фина и точна','Умееш да намираш дълбока почивка в уединение и тишина','Медитацията и вглъбяването са твоят личен ресурс за здраве','Умствената дисциплина се прехвърля и на физическото здраве при теб'],
+      minus:['Нервната система и качеството на съня страдат при свръхмислене','Мигрената е честият ти сигнал за претоварен ум','Свръханализирането изтощава физически,умът взима от тялото','Изолацията при стрес пречи на здравото възстановяване','Трудно ти е да спреш мисловния поток дори когато тялото иска почивка']},
+    8:{title:'Здраве на силата', body:'Напрежението от контрола и амбицията удря сърцето и гърба. Тялото ти иска да пуснеш,и го казва с болка когато не го правиш.',
+      plus:['Физическата сила и издръжливост са твои естествени качества','Дисциплинирана си в здравето когато поставиш цел','Висока жизнена енергия е твоят нормален режим','Ефективна си в грижата за здравето,правиш нещата с резултат','Умееш да мобилизираш тялото дори в трудни периоди'],
+      minus:['Сърдечно-съдовата система е под напрежение от натрупан стрес','Гърбът поема напрежението на контрола,буквално','Стресът от натрупана отговорност и контрол е физически видим','Игнорираш сигналите на тялото докато не стане задължително','Трудно ти е да пуснеш и да се отпуснеш дори физически']},
+    9:{title:'Здраве на служителя', body:'Прегарянето е твоят основен здравен риск. Тялото изчерпва резервите когато мисията поглъща всичко. Трябва да попълваш, а не само да даваш.',
+      plus:['Духовната сила реално те лекува,вярата е твоят имунитет','Мъдростта ти за тялото е изстрадана и дълбока','Способна си на дълбока емпатия към себе си когато го избереш','Природните и холистични подходи са твоя естествена среда','Умееш да си почиваш дълбоко когато позволиш на тялото си'],
+      minus:['Имунитетът и изтощението са честите ти сигнали за даване без граница','Краката и ставите поемат тежестта на непоносените стари неща','Даваш на другите без да попълваш собствения резервоар','Трудно ти е да поставиш здравето преди мисията и задълженията','Боледуваш когато тялото реши принудително да те спре']},
+  },
+  mission: {
+    1:{title:'Мисия: Лидерство', body:'Дошла си да водиш и да показваш, че е позволено да тръгваш сама,без разрешение. Твоята независимост и смелост са пример за всяка жена, която се страхува да направи пръвата крачка.',
+      plus:['Водиш без да доминираш,показваш пътя с пример','Вдъхновяваш другите да тръгнат към своето без да чакат','Смелостта ти е заразителна,правиш безопасно онова, което изглежда невъзможно','Естественият ти авторитет е дар в мисията','Показваш, че силата и нежността вървят заедно'],
+      minus:['Страхуваш се от самотата, която носи лидерската роля','Трудно делегираш и носиш мисията само на плещите си','Бремето на отговорността те изтощава когато го носиш сама','Понякога принасяш себе си в жертва заради мисията','Трудно приемаш, че мисията ти е достатъчно важна']},
+    2:{title:'Мисия: Хармония', body:'Дошла си да лекуваш отношенията,в семейството, общностите, между хората. Твоята чувствителност е инструмент, не пречка. Урокът е да лекуваш другите, без да забравяш себе си.',
+      plus:['Лекуваш с присъствие,хората се успокояват до теб','Създаваш мир там, където е имало напрежение','Показваш красотата на уязвимостта с личен пример','Мостът между хората е твоята естествена роля','Способна си да съдържаш чуждата болка без да я правиш своя'],
+      minus:['Губиш себе си в мисията,другите са пред теб винаги','Прегарянето от чуждата болка е твой реален риск','Трудно поставяш себе си първо без чувство за вина','Поемаш прекалено много и после се чудиш защо си изтощена','Страхуваш се, че ако спреш да даваш, хората ще те изоставят']},
+    3:{title:'Мисия: Вдъхновение', body:'Дошла си да вдъхновяваш с думи, изкуство и красота. Творчеството ти не е хоби,то е твоята мисия. Всеки път, когато се изразяваш автентично, докосваш нечий живот.',
+      plus:['Вдъхновяваш с автентичност,не с перфектност','Внасяш радост и красота в живота на хората около теб','Изразяваш себе си пълноценно и даваш разрешение на другите да го правят','Думите ти имат тежест и оставят следа','Творческата ти мисия е уникална,никой друг не може да я изпълни вместо теб'],
+      minus:['Самосъмнението те кара да отлагаш мисията','Разпиляваш се в твърде много посоки вместо да се задълбочиш','Страхуваш се от критика и затова се скриваш понякога','Чакаш да си "достатъчно добра" преди да споделиш','Приравняваш видимостта с опасност и се свиваш вместо да се показваш']},
+    4:{title:'Мисия: Изграждане', body:'Дошла си да изградиш нещо трайно,система, дом, общност, наследство. Мисията ти изисква търпение и вяра, че малките стъпки строят нещото голямо.',
+      plus:['Изграждаш стабилни основи там, където е имало хаос','Даваш сигурност и опора на хората около теб','Оставяш нещо след себе си, което трае','Методичността ти е дар в мисия, която изисква постоянство','Трансформираш идеи в реални и трайни структури'],
+      minus:['Страхуваш се от провала на нещото, което изграждаш','Ригидността ти спира мисията когато е нужна гъвкавост','Трудно приемаш промяна в посоката дори когато тя е необходима','Претоварваш се с детайли и губиш по-голямата картина','Трудно вярваш, че мисията ти е достатъчно важна за да продължиш']},
+    5:{title:'Мисия: Свобода', body:'Дошла си да показваш, че промяната е безопасна. Твоят живот е пример за смелост и следване на вълнението. Всеки път, когато избираш себе си, даваш разрешение на друга жена да го направи.',
+      plus:['Показваш пътя на освобождението с личен пример','Следваш вълнението и така водиш другите към тяхното','Живееш пълноценно,не чакаш, не отлагаш','Смелостта ти вдъхновява хората около теб','Освобождаваш другите от страха на "ами ако" с това, което правиш'],
+      minus:['Непостоянна си в мисията,вълнението отминава и ти го оставяш','Страхуваш се от ангажирането с мисията дори когато тя е ясна','Разпиляваш се вместо да се задълбочиш в един път','Трудно ти е да понесеш скуката на дисциплината в мисията','Бягаш от мисията когато стане трудна вместо да продължиш']},
+    6:{title:'Мисия: Любов', body:'Дошла си да носиш любов и красота в света. Урокът ти обаче е да обичаш от пълнотата,а не от жертвата. Да обичаш себе си е частта, от която мисията ти започва.',
+      plus:['Обичаш от пълнотата и красотата в теб,не от страха','Създаваш красота и хармония с всяко присъствие','Пример си за здрава любов,с граница и с топлота','Способна си да трансформираш средите с нежност','Мисията ти е да покажеш, че да обичаш себе си е позволено'],
+      minus:['Жертваш себе си без граница и наречаш го "мисия"','Себезаличаването е родов и личен модел, трудно отпусктан','Губиш себе си в мисията и после се питаш кой си','Страхуваш се, че да обичаш себе си е егоизъм','Трудно ти е да получаваш,само даването ти е познато']},
+    7:{title:'Мисия: Мъдрост', body:'Дошла си да носиш мъдрост там, където е нужна. Знанието и интуицията ти са дар,но само ако имаш смелостта да ги споделяш. Твоята мисия е да бъдеш мостът между невидимото и земното.',
+      plus:['Носиш дълбока мъдрост, изстрадана и реална','Споделяш знанието в точния момент с точния човек','Мост си между духовното и земното,рядък дар','Интуицията ти е инструмент на мисията','Трансформираш хората с присъствие и дълбочина'],
+      minus:['Задържаш мъдростта за себе си заради перфекционизъм','Изолираш се и мисията ти остава невидима','Чакаш да знаеш "всичко" преди да споделиш,а то никога не идва','Страхуваш се от видимостта, която споделянето носи','Трудно ти е да вярваш, че мъдростта ти е нужна на другите']},
+    8:{title:'Мисия: Изобилие', body:'Дошла си да покажеш, че изобилието е безопасно. Твоят успех не е само за теб,той вдъхновява другите да повярват в своя. Да приемеш изобилието е самата мисия.',
+      plus:['Материализираш и водиш,показваш как се прави','Силата и добротата вървят заедно в теб','Изграждаш изобилие не само за себе си, а за многото','Авторитетът ти вдъхновява другите да поискат повече','Успехът ти дава разрешение на другите да успеят'],
+      minus:['Страхуваш се от собствения си успех и неусетно го саботираш','Работохолизмът е начинът, по който бягаш от чувствата','Трудно спираш дори когато всичко казва да спреш','Нуждата от постигане изяжда нуждата от живот','Трудно приемаш изобилието с благодарност,вечно чакаш нещо да се обърка']},
+    9:{title:'Мисия: Служение', body:'Дошла си да завършиш стари цикли и да служиш на по-висока цел. Мъдростта ти идва от лично преживяното. Служиш не от дълг,а от разбиране, че именно ти имаш тази задача.',
+      plus:['Служиш от силата,не от страха или задължението','Трансформираш с мъдрост, изстрадана лично','Вдъхновяваш с пример на трансформация и завършване','Способна си да затваряш стари цикли с достойнство','Мисията ти е да освободиш и себе си, и другите'],
+      minus:['Себеотричането е познат риск,мисията е пред теб','Прегарянето е цената, която плащаш когато не слушаш тялото','Трудно пускаш миналото дори когато цикълът е завършен','Носиш чуждата болка като своя и се изтощаваш','Трудно вярваш, че имаш право да спреш и да получиш']},
+  },
+};
+
+function showSphere(key) {
+  const num  = penta[key];
+  const entry = DATA[key] && DATA[key][num];
+  if (!entry) return;
+
+  // Highlight active node
+  document.querySelectorAll('.sphere-node,.center-node').forEach(g => g.classList.remove('active-node'));
+  const g = document.getElementById(NODE_MAP[key]);
+  if (g) g.classList.add('active-node');
+
+  const panel = document.getElementById('sphereDetail');
+  panel.innerHTML = `
+    <div class="sphere-eyebrow">${SPHERES[key]} · Число ${num}</div>
+    <div class="sphere-title">${entry.title}</div>
+    <div class="sphere-body">${entry.body}</div>
+    <div class="pm-grid">
+      <div class="pm-col plus">
+        <h4>Плюсове</h4>
+        <ul>${entry.plus.map(i=>`<li>${i}</li>`).join('')}</ul>
+      </div>
+      <div class="pm-col minus">
+        <h4>Минуси</h4>
+        <ul>${entry.minus.map(i=>`<li>${i}</li>`).join('')}</ul>
+      </div>
+    </div>
+  `;
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+</script>
+</body>
+</html>
